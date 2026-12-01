@@ -1,0 +1,10 @@
+{
+  "description": "Graph equations and explore mathematical functions with an intuitive calculator interface featuring a sleek black and red design.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
