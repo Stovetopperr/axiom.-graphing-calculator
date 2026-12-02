@@ -1,16 +1,158 @@
-<!doctype html>
-<html lang="<!-- figma:lang -->">
-  <head>
-    <!-- figma:head-start -->
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Axiom — Graphing Calculator</title>
-    <!-- figma:head-end -->
-  </head>
-  <body>
-    <!-- figma:body-start -->
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-    <!-- figma:body-end -->
-  </body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>axiom. — graphing calculator</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="calculator" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg width="28" height="30" viewBox="0 0 28 30" fill="none">
+        <path d="M2 22C8 22 5 8 12 8s3 14 10 14M5 27C11 27 8 3 16 3s3 13 10 13"
+              stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+      </svg>
+      <span>axiom<span class="brand-dot">.</span></span>
+    </div>
+    <div class="header-divider"></div>
+    <div class="document-title">Untitled Graph <span class="unsaved-dot" title="Local graph"></span></div>
+    <span class="workspace-label">GRAPHING CALCULATOR</span>
+    <button class="share-button" id="share-open">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M5 14v7h14v-7"/></svg>
+      <span>Share graph</span>
+    </button>
+  </header>
+
+  <main>
+    <aside class="sidebar" id="sidebar">
+      <div class="expression-toolbar">
+        <button class="add-button" id="add-expr-top">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add expression
+        </button>
+        <div class="history-buttons">
+          <button class="icon-button" id="undo-btn" title="Undo">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m8 4-5 5 5 5M3 9h10a7 7 0 0 1 7 7v3"/></svg>
+          </button>
+          <button class="icon-button" id="redo-btn" title="Redo">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 5 5-5 5m5-5H11a7 7 0 0 0-7 7v3"/></svg>
+          </button>
+        </div>
+        <button class="icon-button collapse-button" id="collapse-btn" title="Hide expressions">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <div class="expression-area" id="expression-area">
+        <div class="section-heading">EXPRESSIONS <span id="expr-count">0</span></div>
+        <div id="expression-rows"></div>
+
+        <div class="parameter-row">
+          <div class="expression-gutter">
+            <span class="row-number" id="param-row-number"></span>
+            <span class="parameter-icon">a</span>
+          </div>
+          <div class="parameter-content">
+            <div class="parameter-title">
+              <span>a = <span id="param-value">1.5</span></span>
+              <span class="parameter-badge">SLIDER</span>
+            </div>
+            <div class="slider-wrap">
+              <span>&minus;5</span>
+              <input aria-label="Parameter a" type="range" min="-5" max="5" step="0.1" value="1.5" id="param-slider" />
+              <span>5</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="new-expression" id="add-expr-bottom">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add an expression
+        </button>
+        <div class="expression-hint">
+          <span class="hint-line"></span>
+          <span>A little curiosity. Infinite possibilities.</span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="angle-label"><span class="status-dot"></span><span id="angle-text">Radians</span></div>
+        <button class="keyboard-toggle" id="keyboard-toggle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M7 16h10"/></svg>
+          <span>Keyboard</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="keyboard-chevron" style="transform:rotate(-90deg)"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <div class="math-keyboard" id="math-keyboard" hidden></div>
+    </aside>
+
+    <div class="graph" id="graph">
+      <button class="reopen-panel graph-button" id="reopen-btn" title="Show expressions" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+
+      <svg id="plot-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+
+      <div class="graph-tools">
+        <button class="graph-button" id="settings-toggle" title="Graph settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="currentColor" stroke="none"/><circle cx="15" cy="17" r="3" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <div class="zoom-group">
+          <button class="graph-button" id="zoom-in" title="Zoom in">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button class="graph-button" id="zoom-out" title="Zoom out">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+          </button>
+        </div>
+        <button class="graph-button" id="reset-view" title="Reset view">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-8h6v8"/></svg>
+        </button>
+      </div>
+
+      <div class="settings-panel" id="settings-panel" hidden>
+        <div class="popover-title">Graph settings
+          <button class="icon-button" id="settings-close" aria-label="Close settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg>
+          </button>
+        </div>
+        <label>Grid <input type="checkbox" id="grid-check" checked /></label>
+        <label>Axes &amp; labels <input type="checkbox" id="axes-check" checked /></label>
+        <div class="settings-caption">ANGLE MEASURE</div>
+        <div class="segmented">
+          <button class="chosen" id="angle-rad">Radians</button>
+          <button id="angle-deg">Degrees</button>
+        </div>
+      </div>
+
+      <div class="graph-bottom">
+        <div class="canvas-instruction"><span class="mouse-symbol"></span> Drag to pan <span>&middot;</span> Scroll to zoom</div>
+        <div class="graph-bottom-right">
+          <span class="live-label"><span class="status-dot"></span> LIVE GRAPH</span>
+          <button class="help-button" id="help-open" title="Help">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1.5 1-1.5 1-1.5 3m0 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="graph-watermark">axiom<span>.</span></div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" id="modal-box">
+      <button class="modal-close icon-button" id="modal-close" aria-label="Close dialog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button>
+      <div id="modal-content"></div>
+    </section>
+  </div>
+
+</div>
+<script src="app.js"></script>
+</body>
 </html>
