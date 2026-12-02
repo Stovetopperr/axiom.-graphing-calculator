@@ -132,6 +132,19 @@ function redo() {
   state.expressions = state.future[0];
   state.future = state.future.slice(1);
 }
+/* Selecting a row only needs to move the `.selected` highlight and update
+   state.active — it must NEVER rebuild the expression rows, or a click that
+   focuses an input immediately destroys that same input (see bug below) and
+   the field becomes impossible to type into. */
+function selectExpression(id) {
+  if (state.active === id) return;
+  state.active = id;
+  el.exprRows.querySelectorAll(".expression-row.selected").forEach((r) => r.classList.remove("selected"));
+  const input = document.querySelector(`[data-input-id="${id}"]`);
+  const row = input && input.closest(".expression-row");
+  if (row) row.classList.add("selected");
+}
+
 function addExpression(focus = true) {
   const id = Date.now();
   pushHistory([...state.expressions, { id, value: "", visible: true, color: colors[state.expressions.length % colors.length] }]);
@@ -284,20 +297,22 @@ function renderExpressions() {
       <button class="delete-expression" title="Delete expression" aria-label="Delete expression ${index + 1}">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg>
       </button>`;
-    row.addEventListener("click", () => { state.active = entry.id; render(); });
+    row.addEventListener("click", () => { selectExpression(entry.id); });
     row.querySelector(".color-toggle").addEventListener("click", (ev) => {
       ev.stopPropagation();
       pushHistory(state.expressions.map((e) => e.id === entry.id ? { ...e, visible: !e.visible } : e));
       render();
     });
     const input = row.querySelector("input");
-    input.addEventListener("focus", () => { state.active = entry.id; });
+    input.addEventListener("focus", () => { selectExpression(entry.id); });
     input.addEventListener("input", (ev) => {
       state.expressions = state.expressions.map((e) => e.id === entry.id ? { ...e, value: ev.target.value } : e);
       renderGraphAndErrorsOnly();
     });
     input.addEventListener("change", (ev) => {
       pushHistory(state.expressions.map((e) => e.id === entry.id ? { ...e, value: ev.target.value } : e));
+      el.undoBtn.disabled = !state.past.length;
+      el.redoBtn.disabled = !state.future.length;
     });
     input.addEventListener("keydown", (ev) => { if (ev.key === "Enter") addExpression(); });
     row.querySelector(".delete-expression").addEventListener("click", (ev) => {
